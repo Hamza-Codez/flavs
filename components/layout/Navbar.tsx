@@ -1,27 +1,31 @@
 "use client";
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 
 const NAV_LINKS = [
-  { label: "Menu", href: "#menu" },
-  { label: "Deals", href: "#deals" },
-  { label: "Story", href: "#story" },
-  { label: "Reviews", href: "#reviews" },
-  { label: "Contact", href: "#contact" },
+  { label: "Menu", href: "/menu" },
+  { label: "Deals", href: "/#deals" },
+  { label: "Story", href: "/#story" },
+  { label: "Reviews", href: "/#reviews" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 80);
       
-      const sections = NAV_LINKS.map(link => link.href.substring(1));
+      if (pathname === "/menu") return;
+
+      const sections = NAV_LINKS.filter(l => l.href.startsWith("/#")).map(link => link.href.substring(2));
       let current = "";
       for (const section of sections) {
         const element = document.getElementById(section);
@@ -33,8 +37,9 @@ export function Navbar() {
     };
 
     window.addEventListener("scroll", handleScroll);
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [pathname]);
 
   return (
     <>
@@ -64,23 +69,26 @@ export function Navbar() {
           {/* Desktop Nav */}
           <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-8">
             <ul className="flex items-center gap-8">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className={`font-body font-semibold text-sm transition-colors relative group ${
-                      activeSection === link.href.substring(1) ? "text-flame" : "text-cream hover:text-flame"
-                    }`}
-                  >
-                    {link.label}
-                    <span 
-                      className={`absolute -bottom-1 left-0 h-0.5 bg-flame transition-all duration-300 ${
-                        activeSection === link.href.substring(1) ? "w-full" : "w-0 group-hover:w-full"
-                      }`} 
-                    />
-                  </Link>
-                </li>
-              ))}
+              {NAV_LINKS.map((link) => {
+                const isActive = link.href === "/menu" ? pathname === "/menu" : pathname === "/" && activeSection === link.href.substring(2);
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className={`font-body font-semibold text-sm transition-colors relative group ${
+                        isActive ? "text-flame" : "text-cream hover:text-flame"
+                      }`}
+                    >
+                      {link.label}
+                      <span 
+                        className={`absolute -bottom-1 left-0 h-0.5 bg-flame transition-all duration-300 ${
+                          isActive ? "w-full" : "w-0 group-hover:w-full"
+                        }`} 
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
             <Button href="https://wa.me/923406422715" target="_blank" rel="noopener noreferrer" className="px-3 py-1 text-sm font-medium tracking-wide rounded-full shadow-sm">Order Now</Button>
           </nav>

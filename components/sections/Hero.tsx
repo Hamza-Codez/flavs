@@ -184,7 +184,7 @@ export function Hero() {
           style={{ animationDelay: "380ms" }}
         >
           <Button href="https://wa.me/923406422715" target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto min-w-[160px]">Order Now</Button>
-          <Button href="#menu" variant="outline" className="w-full sm:w-auto min-w-[160px]">
+          <Button href="/menu" variant="outline" className="w-full sm:w-auto min-w-[160px]">
             View Menu
           </Button>
         </div>
