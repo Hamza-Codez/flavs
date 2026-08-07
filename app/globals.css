@@ -1,26 +1,135 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ── TIER 1 — Primitives (raw values; never referenced directly in components) ── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Color primitives */
+  --color-ink: #0A0A0B;
+  --color-charcoal: #161618;
+  --color-charcoal-2: #1F1F23;
+  --color-flame: #F5B301;
+  --color-flame-bright: #FFC91F;
+  --color-wild-green: #3FA34D;
+  --color-wild-green-2: #54C265;
+  --color-cream: #F7F3EC;
+  --color-grey: #A6A29B;
+  --color-line: #2A2A2E;
+  --color-flame-glow: rgba(245,179,1,.18);
+
+  /* Motion primitives — reference via var() in transitions */
+  --motion-instant: 100ms;   /* hover toggles, small state flips */
+  --motion-quick: 200ms;     /* buttons, inputs, reveals */
+  --motion-standard: 300ms;  /* cards, dropdowns */
+  --motion-deliberate: 500ms; /* page-load sequences, hero */
+
+  /* Font stacks — display (Marcellus) + body (Manrope) + signature script (Pacifico) */
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-script: var(--font-script);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── TIER 2 — Semantic tokens (role → primitive; theme here for dark mode swap) ── */
+:root {
+  /* Text roles */
+  --color-text-primary: var(--color-cream);
+  --color-text-secondary: var(--color-grey);
+  --color-text-action: var(--color-flame);
+
+  /* Surface roles */
+  --color-surface-base: var(--color-ink);
+  --color-surface-raised: var(--color-charcoal);
+  --color-surface-elevated: var(--color-charcoal-2);
+
+  /* Action roles */
+  --color-action-primary: var(--color-flame);
+  --color-action-primary-hover: var(--color-flame-bright);
+
+  /* Border roles */
+  --color-border-subtle: var(--color-line);
+  --color-border-emphasis: var(--color-flame);
+
+  /* Feedback roles */
+  --color-feedback-success: var(--color-wild-green);
+}
+
+/* Base */
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-ink);
+  color: var(--color-cream);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Subtle grain overlay — kills banding on dark gradients */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.035;
+  z-index: 9999;
+}
+
+/* ── Skip-to-content link (screen-reader + keyboard users) ── */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.5rem 1rem;
+  background: var(--color-flame);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: 0.375rem;
+  text-decoration: none;
+  transition: top var(--motion-quick) ease-out;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Hero staggered reveal ── */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  opacity: 0;
+  animation: fadeInUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ── Scrollbar hide utility ── */
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
 }
