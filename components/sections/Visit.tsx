@@ -46,13 +46,13 @@ export function Visit() {
           >
             {showMap ? (
               <a 
-                href="https://www.google.com/maps/place/Flavourz+Restaurant+%26+Cafe"
+                href="https://maps.app.goo.gl/Aa6QS5ZQtKSGMN2W8"
                 target="_blank"
                 rel="noreferrer"
                 className="block w-full h-full relative"
               >
                 <iframe
-                  src="https://maps.google.com/maps?q=Flavourz%20Restaurant%20%26%20Cafe,%20Kamalia&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                  src="https://maps.google.com/maps?q=30.7298984,72.6513551&t=&z=17&ie=UTF8&iwloc=&output=embed"
                   width="100%"
                   height="100%"
                   style={{ border: 0, filter: "invert(90%) hue-rotate(180deg) brightness(80%)" }}

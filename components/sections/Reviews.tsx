@@ -27,7 +27,7 @@ export function Reviews() {
 
         <Reveal delay={100} className="text-center -mt-6 mb-12">
           <a
-            href="https://www.google.com/maps/place/Flavourz+Restaurant+%26+Cafe"
+            href="https://maps.app.goo.gl/Aa6QS5ZQtKSGMN2W8"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 font-body text-grey text-sm hover:text-flame transition-colors group"
@@ -73,7 +73,7 @@ export function Reviews() {
 
         <Reveal delay={250} className="mt-10 text-center">
           <a
-            href="https://www.google.com/maps/place/Flavourz+Restaurant+%26+Cafe"
+            href="https://maps.app.goo.gl/Aa6QS5ZQtKSGMN2W8"
             target="_blank"
             rel="noreferrer"
             className="font-body text-grey text-sm hover:text-flame transition-colors underline underline-offset-4"
