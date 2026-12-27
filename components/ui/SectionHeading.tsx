@@ -2,21 +2,33 @@ export function SectionHeading({
   eyebrow,
   title,
   scriptAccent,
+  tone = "dark",
   className = "",
 }: {
   eyebrow?: string;
   title: string;
   scriptAccent?: string;
+  tone?: "dark" | "light";
   className?: string;
 }) {
+  const isLight = tone === "light";
+
   return (
     <div className={`relative text-center mb-12 ${className}`}>
       {eyebrow && (
-        <p className="font-body text-flame text-sm uppercase tracking-[0.12em] mb-2 font-semibold">
+        <p
+          className={`font-body text-sm uppercase tracking-[0.12em] mb-2 font-semibold ${
+            isLight ? "text-black" : "text-flame"
+          }`}
+        >
           {eyebrow}
         </p>
       )}
-      <h2 className="font-display text-cream text-[clamp(1.75rem,4vw,3rem)] leading-[1.05] tracking-tight relative z-10">
+      <h2
+        className={`font-display text-[clamp(1.75rem,4vw,3rem)] leading-[1.05] tracking-tight relative z-10 ${
+          isLight ? "text-black" : "text-cream"
+        }`}
+      >
         {title}
       </h2>
       {scriptAccent && (
