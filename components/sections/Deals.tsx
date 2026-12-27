@@ -1,102 +1,187 @@
 "use client";
+
+import { useState, useRef } from "react";
 import Image from "next/image";
-import { useState, useEffect } from "react";
 import { DEALS } from "@/data/deals";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { DealCard } from "@/components/ui/DealCard";
-import { Reveal } from "@/components/ui/Reveal";
-import { MenuDownloader } from "@/components/ui/MenuDownloader";
+import { buildWhatsAppUrl } from "@/lib/constants";
 
 export function Deals() {
-  const [displayDeals, setDisplayDeals] = useState(DEALS);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [orderMode, setOrderMode] = useState<"Pickup" | "Delivery">("Pickup");
+  const showcaseRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    // Keep the layout sizes exact
-    const sizes = DEALS.map(d => d.size);
-    
-    // Create a copy to swap
-    const newDeals = [...DEALS];
-    
-    // Pick a random index for the hero deal
-    const randomIndex = Math.floor(Math.random() * newDeals.length);
-    
-    // Swap 0 and randomIndex
-    const temp = newDeals[0];
-    newDeals[0] = newDeals[randomIndex];
-    newDeals[randomIndex] = temp;
-    
-    // Re-apply original sizes to preserve bento grid layout
-    const finalDeals = newDeals.map((deal, index) => ({
-      ...deal,
-      size: sizes[index]
-    }));
-    
-    setDisplayDeals(finalDeals);
-  }, []);
+  const handleSelectDeal = (index: number) => {
+    setSelectedIndex(index);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      showcaseRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  };
+
+  const activeDeal = DEALS[selectedIndex];
+  const whatsappUrl = buildWhatsAppUrl(
+    `Hi Flavourz! I'd like to order ${activeDeal.code} ${activeDeal.title} (${activeDeal.price}) for ${orderMode}.`
+  );
 
   return (
-    <section id="deals" className="py-24 bg-ink relative overflow-hidden">
-      {/* Background texture using a food image at very low opacity */}
-      <div className="absolute inset-0 pointer-events-none">
-        <Image
-          src="/assets/zinger%20burger.webp"
-          alt=""
-          fill
-          className="object-cover opacity-[0.04] blur-sm"
-          sizes="100vw"
-          aria-hidden="true"
-        />
-        <div className="absolute inset-0 bg-ink/90" />
-      </div>
+    <section
+      id="deals"
+      className="min-h-screen flex items-center py-10 lg:py-12 bg-ink text-cream relative overflow-hidden"
+    >
+      {/* Restrained warm architectural lobby downlight */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-28 left-1/2 -translate-x-1/2 w-[68vw] h-[44vh] bg-[radial-gradient(ellipse_at_top,rgba(245,179,1,0.11),transparent_70%)] pointer-events-none"
+      />
 
-      <div className="container mx-auto px-4 md:px-6 max-w-7xl relative z-10">
-        <div className="text-center mb-10">
-          <p className="text-xs tracking-[0.3em] uppercase text-flame/80 mb-1">
+      <div className="container mx-auto px-4 md:px-6 max-w-7xl relative z-10 flex flex-col gap-6">
+        {/* 1. Theme-Consistent Lobby Header */}
+        <div className="flex flex-col items-center text-center">
+          <p className="font-script text-flame text-[clamp(1.85rem,3.4vw,2.6rem)] leading-none mb-0.5 drop-shadow-[0_2px_10px_rgba(245,179,1,0.2)]">
             Injected Broast
           </p>
-          <Reveal>
-            <SectionHeading
-              eyebrow="Best Value Combos"
-              title="Deals & Broast"
-              scriptAccent="Save"
-            />
-          </Reveal>
+          <h2 className="font-display text-cream text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight tracking-tight">
+            Deals &amp; Broast
+          </h2>
+
+          {/* Gold hairline divider with centered 3D diamond stud */}
+          <div className="flex items-center justify-center gap-3 w-full max-w-[220px] mt-2.5">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-flame/60" />
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="w-3.5 h-3.5 shrink-0">
+              <polygon points="12,1 23,12 12,23 1,12" fill="#0A0A0B" stroke="#F5B301" strokeWidth="1.6" />
+              <polygon points="12,7 17,12 12,17 7,12" fill="#F5B301" />
+            </svg>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-flame/60" />
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 auto-rows-[150px] sm:auto-rows-[170px] gap-3 sm:gap-4 mb-16">
-          {displayDeals.map((deal, index) => (
-            <Reveal key={deal.id} delay={80 + index * 50} className={
-              deal.size === 'big' ? 'sm:col-span-2 sm:row-span-2' : 
-              deal.size === 'wide' ? 'sm:col-span-2' : 
-              ''
-            }>
-              <DealCard {...deal} size={deal.size as "big" | "wide" | "sm"} />
-            </Reveal>
-          ))}
-        </div>
+        {/* 2. Luxury 2-Panel Lobby Showcase */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* LEFT (5 cols): Ebony-Bezel Pedestal cradling Inward-Textured Peachish-White Showcase Card */}
+          <div
+            ref={showcaseRef}
+            className="lg:col-span-5 scroll-mt-24 flex flex-col rounded-2xl bg-[#0D0D11] border border-flame/35 p-2 shadow-[0_20px_44px_rgba(0,0,0,0.8),inset_0_2px_12px_rgba(0,0,0,0.9)]"
+          >
+            <div className="relative flex-1 flex flex-col rounded-xl bg-gradient-to-b from-[#FBF5EA] via-[#F5EBDC] to-[#ECE0CC] text-ink border border-[#D8C5A6] shadow-[inset_0_5px_16px_rgba(40,22,5,0.2),inset_0_-1px_0_rgba(255,255,255,0.9)] overflow-hidden">
+              {/* Fine tactile paper grain overlay */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none opacity-[0.42]"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(rgba(70,40,10,0.08) 0.75px, transparent 0.75px)",
+                  backgroundSize: "10px 10px",
+                }}
+              />
 
-        {/* Menu Downloader */}
-        <Reveal delay={150} className="text-center mb-16">
-          <MenuDownloader />
-        </Reveal>
+              {/* Inlaid Real Dish Photo Frame */}
+              <div className="relative z-10 p-3 pb-0">
+                <div className="relative w-full h-[195px] sm:h-[250px] rounded-xl overflow-hidden bg-ink border border-[#C9B390] shadow-[inset_0_3px_12px_rgba(0,0,0,0.55),0_1px_0_rgba(255,255,255,0.85)]">
+                  <Image
+                    key={activeDeal.id}
+                    src={activeDeal.photoUrl}
+                    alt={activeDeal.title}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-ink/25 pointer-events-none" />
 
-        {/* Delivery strip */}
-        <Reveal delay={200}>
-          <div className="w-full bg-flame rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row items-center justify-center gap-3 md:gap-6 text-center shadow-[0_4px_40px_var(--color-flame-glow)]">
-            <div className="flex items-center gap-2">
-              <svg className="w-5 h-5 text-ink shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
-              </svg>
-              <span className="font-body font-bold text-ink text-base sm:text-lg">
-                Free Home Delivery in 45 Minutes
+                  {/* Top Bar inside Inlaid Photo: Selection Code + Pickup/Delivery Toggle */}
+                  <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                    <span className="px-2.5 py-1 rounded-full bg-ink/85 backdrop-blur-sm border border-flame/50 text-flame font-body text-[11px] font-bold tracking-wider shadow">
+                      Selection {activeDeal.code}
+                    </span>
+
+                    <div className="inline-flex rounded-full bg-ink/85 backdrop-blur-sm p-0.5 border border-flame/30 shadow">
+                      {(["Pickup", "Delivery"] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setOrderMode(mode)}
+                          className={`px-2.5 py-0.5 rounded-full font-body text-[11px] font-semibold transition-all cursor-pointer ${
+                            orderMode === mode
+                              ? "bg-flame text-ink"
+                              : "text-cream/80 hover:text-cream"
+                          }`}
+                        >
+                          {mode}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Lower Engraved Peachish-White Details */}
+              <div className="relative z-10 p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-display text-ink text-xl sm:text-2xl leading-tight">
+                      {activeDeal.title}
+                    </h3>
+                    <span className="font-body font-bold text-flame text-sm sm:text-base tabular-nums shrink-0 px-3 py-1 rounded-lg bg-gradient-to-b from-[#2B2B31] via-[#121215] to-[#060608] border border-flame/45 border-b-[2.5px] border-b-black shadow-[0_6px_12px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.22)]">
+                      {activeDeal.price}
+                    </span>
+                  </div>
+                  <p className="font-body text-ink/80 text-xs sm:text-sm leading-relaxed mt-1.5">
+                    {activeDeal.items}
+                  </p>
+                  {activeDeal.note && (
+                    <p className="font-body text-ink/55 text-xs italic mt-1">
+                      {activeDeal.note}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-3 border-t border-dashed border-ink/20">
+                  <span className="font-body text-[11px] text-ink/65 font-medium">
+                    Freshly prepared · <strong className="text-ink">{orderMode}</strong>
+                  </span>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-1.5 rounded-full bg-flame hover:bg-flame-bright text-ink font-body font-bold text-sm tracking-wide shadow-[0_4px_14px_rgba(245,179,1,0.35)] transition-all hover:scale-[1.03] active:scale-[0.98]"
+                  >
+                    Order Now
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT (7 cols): Recessed Ebony Tray holding 10 Inward-Textured Peachish-White Deal Slots */}
+          <div className="lg:col-span-7 flex flex-col rounded-2xl bg-[#0B0B0E] border border-flame/25 p-3 sm:p-4 shadow-[inset_0_6px_26px_rgba(0,0,0,0.95)]">
+            <div className="flex items-center justify-between mb-2.5 px-1">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-flame shadow-[0_0_8px_#F5B301]" />
+                <span className="font-body text-[11px] uppercase tracking-[0.2em] text-flame/90 font-semibold">
+                  Signature Combos
+                </span>
+              </div>
+              <span className="font-body text-[11px] text-grey">
+                Select any combo to preview
               </span>
             </div>
-            <span className="hidden md:block text-ink/30">·</span>
-            <span className="font-body font-semibold text-ink/80 text-sm">Min Order Rs. 800</span>
-            <span className="hidden md:block text-ink/30">·</span>
-            <span className="font-body font-semibold text-ink/80 text-sm">Open 11am–12 Midnight</span>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {DEALS.map((deal, index) => (
+                <DealCard
+                  key={deal.id}
+                  code={deal.code}
+                  photoUrl={deal.photoUrl}
+                  title={deal.title}
+                  short={deal.short}
+                  items={deal.items}
+                  price={deal.price}
+                  isSelected={selectedIndex === index}
+                  onSelect={() => handleSelectDeal(index)}
+                />
+              ))}
+            </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
