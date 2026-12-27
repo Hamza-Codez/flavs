@@ -1,81 +1,184 @@
-import { useMemo } from "react";
+import Image from "next/image";
 import { Badge } from "./Badge";
-import { Flame, Star, Utensils, Pizza, Sandwich, Hamburger, Drumstick, Soup, Beef, Fish, Salad, CookingPot, Dessert } from "lucide-react";
+import { buildWhatsAppUrl } from "@/lib/constants";
+import {
+  Flame,
+  Star,
+  Utensils,
+  Pizza,
+  Sandwich,
+  Hamburger,
+  Drumstick,
+  Beef,
+  Fish,
+  Salad,
+  CookingPot,
+  Dessert,
+} from "lucide-react";
 
 interface DishCardProps {
   name: string;
   desc: string;
   price: number;
-  image?: string; // Ignored as per design requirements
+  image?: string;
   isVeg?: boolean;
+  signature?: boolean;
   category?: string;
 }
 
-function getIconForDish(name: string, category?: string) {
+const ICON_CLASS = "relative z-10 w-5 h-5 sm:w-6 sm:h-6 text-flame drop-shadow-[0_2px_4px_rgba(0,0,0,0.75)]";
+
+function DishIcon({ name, category }: { name: string; category?: string }) {
   const lowerName = name.toLowerCase();
   const lowerCat = category?.toLowerCase() || "";
-  
-  // Strict category overrides first
-  if (lowerCat.includes("burger") || lowerName.includes("burger") || lowerName.includes("slider")) return Hamburger;
-  if (lowerCat.includes("pizza") || lowerName.includes("pizza")) return Pizza;
-  if (lowerCat.includes("shawarma") || lowerName.includes("shawarma") || lowerName.includes("wrap") || lowerName.includes("roll")) return Sandwich; 
-  if (lowerCat.includes("rice") || lowerName.includes("bowl") || lowerName.includes("rice") || lowerName.includes("biryani")) return CookingPot;
-  if (lowerCat.includes("bbq")) return Flame;
-  if (lowerCat.includes("dessert") || lowerName.includes("dessert") || lowerName.includes("sweet") || lowerName.includes("cake") || lowerName.includes("ice cream") || lowerName.includes("shake")) return Dessert;
 
-  // Name-based fallbacks
-  if (lowerName.includes("chicken") || lowerName.includes("broast") || lowerName.includes("wings") || lowerName.includes("nuggets")) return Drumstick;
-  if (lowerName.includes("beef") || lowerName.includes("steak") || lowerName.includes("mutton") || lowerName.includes("kabab") || lowerName.includes("tikka")) return Beef;
-  if (lowerName.includes("fish") || lowerName.includes("prawn")) return Fish;
-  if (lowerName.includes("salad") || lowerName.includes("veg") || lowerName.includes("fries")) return Salad;
-  if (lowerName.includes("spicy")) return Flame;
-  
-  // Fallbacks for everything else
-  const fallbacks = [Utensils, Star];
+  if (lowerCat.includes("burger") || lowerName.includes("burger") || lowerName.includes("slider")) {
+    return <Hamburger className={ICON_CLASS} strokeWidth={1.8} />;
+  }
+  if (lowerCat.includes("pizza") || lowerName.includes("pizza")) {
+    return <Pizza className={ICON_CLASS} strokeWidth={1.8} />;
+  }
+  if (lowerCat.includes("shawarma") || lowerName.includes("shawarma") || lowerName.includes("wrap") || lowerName.includes("roll")) {
+    return <Sandwich className={ICON_CLASS} strokeWidth={1.8} />;
+  }
+  if (lowerCat.includes("rice") || lowerName.includes("bowl") || lowerName.includes("rice") || lowerName.includes("biryani") || lowerName.includes("pulao")) {
+    return <CookingPot className={ICON_CLASS} strokeWidth={1.8} />;
+  }
+  if (lowerCat.includes("bbq")) {
+    return <Flame className={ICON_CLASS} strokeWidth={1.8} />;
+  }
+  if (lowerCat.includes("dessert") || lowerName.includes("dessert") || lowerName.includes("sweet") || lowerName.includes("cake") || lowerName.includes("ice cream") || lowerName.includes("shake")) {
+    return <Dessert className={ICON_CLASS} strokeWidth={1.8} />;
+  }
+  if (lowerName.includes("chicken") || lowerName.includes("broast") || lowerName.includes("wings") || lowerName.includes("nuggets")) {
+    return <Drumstick className={ICON_CLASS} strokeWidth={1.8} />;
+  }
+  if (lowerName.includes("beef") || lowerName.includes("steak") || lowerName.includes("mutton") || lowerName.includes("kabab") || lowerName.includes("tikka")) {
+    return <Beef className={ICON_CLASS} strokeWidth={1.8} />;
+  }
+  if (lowerName.includes("fish") || lowerName.includes("prawn")) {
+    return <Fish className={ICON_CLASS} strokeWidth={1.8} />;
+  }
+  if (lowerName.includes("salad") || lowerName.includes("veg") || lowerName.includes("fries")) {
+    return <Salad className={ICON_CLASS} strokeWidth={1.8} />;
+  }
+  if (lowerName.includes("spicy")) {
+    return <Flame className={ICON_CLASS} strokeWidth={1.8} />;
+  }
+
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  return fallbacks[Math.abs(hash) % fallbacks.length];
+  return Math.abs(hash) % 2 === 0 ? (
+    <Utensils className={ICON_CLASS} strokeWidth={1.8} />
+  ) : (
+    <Star className={ICON_CLASS} strokeWidth={1.8} />
+  );
 }
 
-export function DishCard({ name, desc, price, isVeg, category }: DishCardProps) {
-  const IconComponent = useMemo(() => getIconForDish(name, category), [name, category]);
+export function DishCard({ name, desc, price, image, isVeg, signature, category }: DishCardProps) {
+  const orderUrl = buildWhatsAppUrl(
+    `Hi Flavourz! I'd like to order ${name} (Rs. ${price.toLocaleString()}).`
+  );
 
   return (
-    <div className="group relative flex flex-row bg-charcoal-2 rounded-2xl overflow-hidden transition-all duration-300 ease-out hover:-translate-y-[4px] border border-line hover:border-flame/30 hover:shadow-[0_8px_32px_var(--color-flame-glow)] h-[140px] sm:h-[150px]">
-      {/* Hover glow */}
-      <div className="absolute inset-0 bg-flame-glow opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl blur-2xl -z-10 pointer-events-none" />
+    <article className="group relative flex flex-row bg-gradient-to-b from-[#17171C] via-[#111115] to-[#0B0B0D] rounded-2xl overflow-hidden transition-all duration-300 ease-out border border-flame/20 border-b-[3px] border-b-black shadow-[0_10px_26px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)] hover:-translate-y-1 hover:border-flame/55 hover:shadow-[0_16px_34px_rgba(0,0,0,0.7),0_0_22px_rgba(245,179,1,0.12)] min-h-[144px]">
+      {/* Left Visual Medallion — Real Dish Photo or Textured Peach 3D Popping Icon */}
+      <div
+        className={`relative w-[96px] sm:w-[122px] shrink-0 border-r border-flame/20 overflow-hidden flex items-center justify-center ${
+          image
+            ? "bg-ink"
+            : "bg-gradient-to-b from-[#FBF4E7] via-[#F4E8D5] to-[#E8D8BE] shadow-[inset_0_4px_12px_rgba(45,25,5,0.18),inset_0_-1px_0_rgba(255,255,255,0.85)]"
+        }`}
+      >
+        {image ? (
+          <>
+            <Image
+              src={image}
+              alt={name}
+              fill
+              sizes="122px"
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-ink/35 pointer-events-none" />
+          </>
+        ) : (
+          <>
+            {/* Fine tactile peach paper grain texture */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none opacity-[0.48]"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(70,40,10,0.09) 0.75px, transparent 0.75px)",
+                backgroundSize: "9px 9px",
+              }}
+            />
 
-      {/* Vector/Squarish Block Area (Replacing Image) */}
-      <div className="relative w-[100px] sm:w-[130px] shrink-0 bg-charcoal flex items-center justify-center border-r border-line/30 overflow-hidden">
-        {/* Subtle background pattern */}
-        <div className="absolute inset-0 opacity-[0.03] group-hover:opacity-10 transition-opacity duration-500 bg-[repeating-linear-gradient(45deg,var(--color-flame)_0,var(--color-flame)_1px,transparent_0,transparent_50%)] bg-[length:12px_12px]" />
-        
-        {/* Vector Icon */}
-        <div className="relative z-10 p-3 sm:p-4 bg-ink/50 rounded-xl sm:rounded-2xl border border-line/20 group-hover:border-flame/40 group-hover:scale-110 transition-all duration-500 shadow-xl">
-          <IconComponent className="w-6 h-6 sm:w-8 sm:h-8 text-flame" strokeWidth={1.5} />
-        </div>
+            {/* Popping 3D Beveled Obsidian & Gold Icon Medallion */}
+            <div className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
+              {/* 3D Rotated Obsidian Diamond Base */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-1 rotate-45 rounded-lg bg-gradient-to-b from-[#2E2E36] via-[#141418] to-[#060608] border border-flame/75 border-b-[2.5px] border-b-black shadow-[0_10px_18px_rgba(25,12,0,0.38),inset_0_1px_0_rgba(255,255,255,0.28)] overflow-hidden"
+              >
+                <div
+                  className="absolute inset-0 opacity-[0.18]"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(rgba(245,179,1,0.45) 0.6px, transparent 0.6px)",
+                    backgroundSize: "6px 6px",
+                  }}
+                />
+              </div>
+
+              {/* Crisp 3D-Lit Gold Culinary Icon */}
+              <DishIcon name={name} category={category} />
+            </div>
+          </>
+        )}
+
+        {signature && (
+          <span
+            title="Signature Dish"
+            className="absolute top-2 left-2 z-20 px-1.5 py-0.5 rounded bg-ink/85 border border-flame/40 text-flame font-body text-[9px] font-bold uppercase tracking-wider backdrop-blur-sm"
+          >
+            ★ Pick
+          </span>
+        )}
       </div>
 
-      {/* Content */}
-      <div className="p-4 sm:p-5 flex-1 flex flex-col relative z-10">
-        <div className="flex justify-between items-start gap-2 mb-1.5">
-          <h3 className="font-display text-cream text-[clamp(1rem,1.5vw,1.15rem)] leading-tight group-hover:text-flame transition-colors">
+      {/* Right Editorial Menu Details */}
+      <div className="p-3 sm:p-4 flex-1 flex flex-col min-w-0 relative z-10">
+        <div className="flex justify-between items-start gap-2 mb-1">
+          <h3 className="font-display text-cream text-[clamp(0.98rem,1.4vw,1.12rem)] leading-snug group-hover:text-flame transition-colors truncate">
             {name}
           </h3>
-          {isVeg && <div className="shrink-0"><Badge type="veg" /></div>}
-        </div>
-        <p className="font-body text-grey text-[clamp(0.75rem,1vw,0.85rem)] leading-relaxed mb-4 flex-1 line-clamp-2 sm:line-clamp-3">
-          {desc}
-        </p>
-        <div className="flex items-center justify-between mt-auto pt-3 border-t border-line/60">
-          <span className="font-body font-bold text-flame text-base sm:text-lg tracking-wide tabular-nums">
-            Rs.&nbsp;{price.toLocaleString()}
-          </span>
           {isVeg && (
-            <span className="font-body text-[10px] text-grey uppercase tracking-wider hidden sm:inline-block">Vegetarian</span>
+            <div className="shrink-0">
+              <Badge type="veg" />
+            </div>
           )}
         </div>
+
+        <p className="font-body text-grey text-[0.78rem] sm:text-[0.83rem] leading-relaxed mb-3 flex-1 line-clamp-2">
+          {desc}
+        </p>
+
+        <div className="flex items-center justify-between gap-2 mt-auto pt-2.5 border-t border-flame/15">
+          <span className="font-body font-bold text-flame text-sm sm:text-base tracking-wide tabular-nums">
+            Rs.&nbsp;{price.toLocaleString()}
+          </span>
+
+          <a
+            href={orderUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3 py-1 rounded-full bg-ink border border-flame/35 hover:bg-flame hover:text-ink hover:border-flame text-flame font-body font-semibold text-[11px] uppercase tracking-wider transition-all duration-200"
+          >
+            Order
+          </a>
+        </div>
       </div>
-    </div>
+    </article>
   );
 }

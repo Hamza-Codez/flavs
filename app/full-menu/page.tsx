@@ -31,22 +31,22 @@ export default function FullMenuPage() {
   return (
     <>
       <Navbar />
-      <main className="flex-1 flex flex-col w-full pt-32 pb-16 px-4 md:px-8 max-w-7xl mx-auto min-h-[calc(100vh-200px)]">
+      <main className="flex-1 flex flex-col w-full pt-24 sm:pt-32 pb-12 sm:pb-16 px-4 md:px-8 max-w-7xl mx-auto min-h-[calc(100vh-200px)]">
         
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 sm:mb-8 gap-5">
           <div>
-            <h1 className="font-display text-flame text-4xl md:text-5xl tracking-tight">Full Menu</h1>
-            <p className="font-body text-grey mt-3 text-lg">
+            <h1 className="font-display text-flame text-3xl sm:text-4xl md:text-5xl tracking-tight">Full Menu</h1>
+            <p className="font-body text-grey mt-2 text-base sm:text-lg">
               {current.label} <span className="text-cream ml-2 font-medium">({activePage + 1} / {PAGES.length})</span>
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-             <Link href="/" className="font-body text-grey hover:text-cream text-sm uppercase tracking-widest underline underline-offset-4 transition-colors">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+             <Link href="/" className="font-body text-grey hover:text-cream text-xs sm:text-sm uppercase tracking-widest underline underline-offset-4 transition-colors">
                Back to Home
              </Link>
              <a href={current.src} download={current.download}>
-                <Button className="px-3 py-1 text-sm font-medium tracking-wide rounded-full shadow-sm">
+                <Button className="px-4 py-1.5 text-xs sm:text-sm font-semibold tracking-wide rounded-full shadow-sm">
                   <span className="flex items-center justify-center gap-2">
                     <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -56,6 +56,24 @@ export default function FullMenuPage() {
                 </Button>
              </a>
           </div>
+        </div>
+
+        {/* Touch-friendly Page Switcher Pills */}
+        <div className="flex items-center gap-2 mb-4">
+          {PAGES.map((page, idx) => (
+            <button
+              key={page.label}
+              type="button"
+              onClick={() => setActivePage(idx)}
+              className={`px-4 py-1.5 rounded-full font-body text-xs sm:text-sm font-semibold transition-all border cursor-pointer ${
+                activePage === idx
+                  ? "bg-flame border-flame text-ink shadow-sm"
+                  : "bg-charcoal border-line text-cream/80 hover:border-flame/50 hover:text-flame"
+              }`}
+            >
+              {page.label}
+            </button>
+          ))}
         </div>
 
         {/* Image Viewer Layout */}
