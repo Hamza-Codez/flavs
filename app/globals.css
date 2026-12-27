@@ -21,7 +21,7 @@
   --motion-standard: 300ms;  /* cards, dropdowns */
   --motion-deliberate: 500ms; /* page-load sequences, hero */
 
-  /* Font stacks — display (Marcellus) + body (Manrope) + signature script (Pacifico) */
+  /* Font stacks — display (Marcellus) + body (Manrope) + signature script (Great Vibes) */
   --font-display: var(--font-display);
   --font-body: var(--font-body);
   --font-script: var(--font-script);

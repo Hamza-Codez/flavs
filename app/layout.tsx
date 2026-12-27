@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Marcellus, Manrope, Pacifico } from "next/font/google";
+import { Marcellus, Manrope, Great_Vibes } from "next/font/google";
 import "./globals.css";
 
 const displayFont = Marcellus({
@@ -15,7 +15,7 @@ const bodyFont = Manrope({
   display: "swap",
 });
 
-const scriptFont = Pacifico({
+const scriptFont = Great_Vibes({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-script",
