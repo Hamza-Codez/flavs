@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { buildWhatsAppUrl } from "@/lib/constants";
 
 const NAV_LINKS = [
   { label: "Menu", href: "/menu" },
@@ -20,48 +21,77 @@ export function Navbar() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 80);
-      
-      if (pathname === "/menu") return;
-
-      const sections = NAV_LINKS.filter(l => l.href.startsWith("/#")).map(link => link.href.substring(2));
-      let current = "";
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element && window.scrollY >= element.offsetTop - 200) {
-          current = section;
-        }
-      }
-      setActiveSection(current);
-    };
-
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 80);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Track active homepage section via IntersectionObserver (zero scroll-time layout reflow)
+  useEffect(() => {
+    if (pathname !== "/") return;
+
+    const sectionIds = NAV_LINKS.filter((l) => l.href.startsWith("/#")).map(
+      (link) => link.href.substring(2)
+    );
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+    );
+
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
   }, [pathname]);
+
+  const currentSection = pathname === "/" ? activeSection : "";
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isMobileMenuOpen]);
 
   return (
     <>
-      {/* Navbar */ }
-
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
           isScrolled
-            ? "bg-ink/90 backdrop-blur-md border-b border-line py-3"
-            : "bg-transparent py-5"
+            ? "bg-ink/95 backdrop-blur-md border-b border-line py-3"
+            : "bg-ink border-b border-line/60 py-3.5"
         }`}
       >
         <div className="container mx-auto px-4 md:px-6 max-w-7xl flex items-center justify-between">
-          <Link href="/" className="relative z-50 flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
-            <div className="relative w-40 h-12 md:w-52 md:h-16">
+          <Link
+            href="/"
+            className="relative z-50 flex items-center gap-2"
+            onClick={() => setIsMobileMenuOpen(false)}
+          >
+            <div className="relative w-36 h-11 md:w-48 md:h-14">
               <Image
                 src="/assets/logoflvr.png"
                 alt="Flavourz Logo"
                 fill
                 priority
                 className="object-contain object-left"
-                sizes="(max-width: 768px) 160px, 208px"
+                sizes="(max-width: 768px) 144px, 192px"
               />
             </div>
           </Link>
@@ -70,7 +100,10 @@ export function Navbar() {
           <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-8">
             <ul className="flex items-center gap-8">
               {NAV_LINKS.map((link) => {
-                const isActive = link.href === "/menu" ? pathname === "/menu" : pathname === "/" && activeSection === link.href.substring(2);
+                const isActive =
+                  link.href === "/menu"
+                    ? pathname === "/menu"
+                    : pathname === "/" && currentSection === link.href.substring(2);
                 return (
                   <li key={link.href}>
                     <Link
@@ -80,17 +113,24 @@ export function Navbar() {
                       }`}
                     >
                       {link.label}
-                      <span 
+                      <span
                         className={`absolute -bottom-1 left-0 h-0.5 bg-flame transition-all duration-300 ${
                           isActive ? "w-full" : "w-0 group-hover:w-full"
-                        }`} 
+                        }`}
                       />
                     </Link>
                   </li>
                 );
               })}
             </ul>
-            <Button href="https://wa.me/923406422715" target="_blank" rel="noopener noreferrer" className="px-3 py-1 text-sm font-medium tracking-wide rounded-full shadow-sm">Order Now</Button>
+            <Button
+              href={buildWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-1.5 text-sm font-semibold tracking-wide rounded-full shadow-sm"
+            >
+              Order Now
+            </Button>
           </nav>
 
           {/* Mobile Toggle */}
@@ -103,9 +143,21 @@ export function Navbar() {
             type="button"
           >
             <div className="w-6 h-5 relative flex flex-col justify-between">
-              <span className={`w-full h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? "rotate-45 translate-y-2.5" : ""}`} />
-              <span className={`w-full h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? "opacity-0" : ""}`} />
-              <span className={`w-full h-0.5 bg-current transition-all duration-300 ${isMobileMenuOpen ? "-rotate-45 -translate-y-2" : ""}`} />
+              <span
+                className={`w-full h-0.5 bg-current transition-all duration-300 ${
+                  isMobileMenuOpen ? "rotate-45 translate-y-2.5" : ""
+                }`}
+              />
+              <span
+                className={`w-full h-0.5 bg-current transition-all duration-300 ${
+                  isMobileMenuOpen ? "opacity-0" : ""
+                }`}
+              />
+              <span
+                className={`w-full h-0.5 bg-current transition-all duration-300 ${
+                  isMobileMenuOpen ? "-rotate-45 -translate-y-2" : ""
+                }`}
+              />
             </div>
           </button>
         </div>
@@ -118,7 +170,7 @@ export function Navbar() {
         aria-modal="true"
         aria-label="Mobile navigation"
         className={`fixed inset-0 z-40 bg-ink transition-transform duration-500 ease-out md:hidden ${
-          isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
+          isMobileMenuOpen ? "translate-x-0" : "translate-x-full pointer-events-none"
         }`}
       >
         <div className="flex flex-col h-full pt-24 pb-8 px-6">
@@ -137,14 +189,21 @@ export function Navbar() {
               </Link>
             ))}
           </nav>
-          
-          <div 
+
+          <div
             className={`w-full transition-all duration-300 transform ${
               isMobileMenuOpen ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
             }`}
             style={{ transitionDelay: "400ms" }}
           >
-            <Button href="https://wa.me/923406422715" target="_blank" rel="noopener noreferrer" className="w-full text-base py-3 rounded-full font-medium tracking-wider">Order Now</Button>
+            <Button
+              href={buildWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full text-base py-3 rounded-full font-semibold tracking-wider"
+            >
+              Order Now
+            </Button>
           </div>
         </div>
       </div>
